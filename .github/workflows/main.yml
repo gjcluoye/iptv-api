@@ -256,12 +256,27 @@ jobs:
           fi
 
           mapfile -d '' local_assets < <(find release-assets -maxdepth 1 -type f -print0 | sort -z)
-          gh release create "$RELEASE_TAG" "${local_assets[@]}" \
+          # gh release create "$RELEASE_TAG" "${local_assets[@]}" \
+          #   --repo "$GITHUB_REPOSITORY" \
+          #   --target "$SOURCE_SHA" \
+          #   --title "$release_title" \
+          #   --notes "$release_notes" \
+          #   --prerelease
+          
+          # 1. 先创建 Release，不携带任何文件
+          gh release create "$RELEASE_TAG" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$SOURCE_SHA" \
             --title "$release_title" \
             --notes "$release_notes" \
             --prerelease
+
+          # 2. 单独使用 upload 命令上传目录下的所有文件
+          # --clobber 参数可以确保如果文件已存在则覆盖，避免报错
+          gh release upload "$RELEASE_TAG" release-assets/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --clobber
+
 
           find release-assets -maxdepth 1 -type f -printf '%f\n' | sort > /tmp/local-assets.txt
           gh release view "$RELEASE_TAG" \
