@@ -262,7 +262,7 @@ jobs:
           #   --title "$release_title" \
           #   --notes "$release_notes" \
           #   --prerelease
-          
+
           # 1. 先创建 Release，不携带任何文件
           gh release create "$RELEASE_TAG" \
             --repo "$GITHUB_REPOSITORY" \
@@ -270,6 +270,12 @@ jobs:
             --title "$release_title" \
             --notes "$release_notes" \
             --prerelease
+
+          ls -l release-assets/
+          stat release-assets/statistic.jsonl
+          wc -c release-assets/statistic.jsonl
+          file release-assets/statistic.jsonl
+          curl -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/json" --upload-file release-assets/statistic.jsonl "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/504845151/assets?name=statistic.jsonl"
 
           # 2. 单独使用 upload 命令上传目录下的所有文件
           # --clobber 参数可以确保如果文件已存在则覆盖，避免报错
